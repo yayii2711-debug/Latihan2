@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pilih Jawapan — เลือกคำที่ถูกต้อง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Mitr:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canopy-dark:#0F3C28;
+    --canopy:#1F5D3A;
+    --canopy-light:#2E7D4F;
+    --papaya:#F2703C;
+    --mango:#F5B531;
+    --cream:#FBF3E1;
+    --cream-soft:#F3E7C9;
+    --rambutan:#C1443A;
+    --leaf-success:#3F8A52;
+    --dragonfruit:#D94F8C;
+    --ink:#20301F;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(245,181,49,0.18), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(217,79,140,0.14), transparent 45%),
+      var(--canopy-dark);
+    font-family:'Mitr',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:28px 14px 60px;
+  }
+  .app{width:100%; max-width:560px;}
+
+  .awning{
+    position:relative;
+    background:repeating-linear-gradient(
+      90deg,
+      var(--canopy-light) 0px, var(--canopy-light) 38px,
+      var(--cream) 38px, var(--cream) 76px
+    );
+    border-radius:18px 18px 0 0;
+    padding:22px 20px 34px;
+    text-align:center;
+    box-shadow:0 8px 18px rgba(0,0,0,0.25);
+  }
+  .awning::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:-16px;
+    height:32px;
+    background:
+      radial-gradient(circle at 19px 0, transparent 16px, var(--canopy-light) 17px) repeat-x,
+      radial-gradient(circle at 57px 0, transparent 16px, var(--cream) 17px) repeat-x;
+    background-size:76px 32px, 76px 32px;
+    background-position:0 0, 38px 0;
+  }
+  .awning h1{
+    font-family:'Chonburi',serif;
+    color:var(--canopy-dark);
+    font-size:24px;
+    margin:6px 0 4px;
+    text-shadow:0 1px 0 rgba(255,255,255,0.4);
+  }
+  .awning p{margin:0; font-size:13.5px; color:#2c4a30; font-weight:500;}
+  .fruit-line{font-size:22px; letter-spacing:6px; margin-top:6px;}
+
+  .board{
+    background:var(--cream);
+    border-radius:0 0 18px 18px;
+    padding:38px 22px 26px;
+    box-shadow:0 14px 30px rgba(0,0,0,0.3);
+  }
+
+  .progress{display:flex; justify-content:center; gap:7px; margin-bottom:22px; flex-wrap:wrap;}
+  .dot{width:15px; height:15px; border-radius:50%; background:#e3d6b0; border:2px solid #d8c79a; transition:all .25s ease; font-size:0;}
+  .dot.current{background:var(--mango); border-color:var(--papaya); transform:scale(1.25);}
+  .dot.correct{background:var(--leaf-success); border-color:#2e6b3f;}
+  .dot.wrong{background:var(--rambutan); border-color:#8f2f28;}
+
+  .score-line{text-align:center; font-size:12.5px; color:#7a6a45; margin-bottom:18px; letter-spacing:.5px;}
+
+  .qcard{
+    background:linear-gradient(180deg,#ffffff, var(--cream-soft));
+    border:2px dashed #d8c398;
+    border-radius:16px;
+    padding:26px 20px;
+    text-align:left;
+    position:relative;
+  }
+  .qnum{
+    position:absolute; top:-14px; left:18px;
+    background:var(--canopy);
+    color:var(--cream);
+    font-family:'Chonburi',serif;
+    font-size:13px;
+    padding:4px 12px;
+    border-radius:20px;
+    box-shadow:0 3px 6px rgba(0,0,0,0.2);
+  }
+  .qtext{
+    font-size:17px;
+    font-weight:600;
+    color:var(--canopy-dark);
+    margin:14px 0 18px;
+    line-height:1.5;
+    text-align:center;
+  }
+  .qtext .kw{
+    color:var(--papaya);
+    font-family:'Chonburi',serif;
+    font-size:19px;
+  }
+
+  .options{display:flex; flex-direction:column; gap:10px;}
+  .opt{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'Mitr',sans-serif;
+    font-size:15.5px;
+    font-weight:500;
+    padding:12px 14px;
+    background:var(--cream);
+    border:2px solid var(--canopy-light);
+    color:var(--canopy-dark);
+    border-radius:12px;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+    box-shadow:0 3px 0 var(--canopy);
+    text-align:left;
+  }
+  .opt .label{
+    flex:0 0 auto;
+    background:var(--canopy);
+    color:var(--cream);
+    font-family:'Chonburi',serif;
+    font-size:12px;
+    width:24px; height:24px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .opt:hover:not(:disabled){transform:translateY(-2px); background:#fff;}
+  .opt:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 var(--canopy);}
+  .opt:disabled{cursor:default; opacity:.85;}
+  .opt.right{background:var(--leaf-success); border-color:#2e6b3f; color:#fff; box-shadow:0 3px 0 #2e6b3f;}
+  .opt.right .label{background:#fff; color:var(--leaf-success);}
+  .opt.wrong{background:var(--rambutan); border-color:#8f2f28; color:#fff; box-shadow:0 3px 0 #8f2f28;}
+  .opt.wrong .label{background:#fff; color:var(--rambutan);}
+
+  .hint-btn{
+    margin-top:18px;
+    background:none; border:none;
+    color:var(--dragonfruit);
+    font-family:'Mitr',sans-serif;
+    font-size:13px; font-weight:600;
+    cursor:pointer;
+    text-decoration:underline dotted;
+  }
+  .hint-box{
+    margin-top:10px;
+    background:#fdeaf2;
+    border:1.5px dashed var(--dragonfruit);
+    color:#8a2a56;
+    border-radius:10px;
+    padding:10px 12px;
+    font-size:13px;
+    display:none;
+    text-align:left;
+  }
+  .hint-box.show{display:block;}
+
+  .feedback{
+    margin-top:18px;
+    border-radius:12px;
+    padding:14px 16px;
+    font-size:14px;
+    line-height:1.5;
+    text-align:left;
+    display:none;
+    animation:slidein .3s ease;
+  }
+  @keyframes slidein{from{opacity:0; transform:translateY(-8px);} to{opacity:1; transform:translateY(0);}}
+  .feedback.show{display:block;}
+  .feedback.ok{background:#e4f3e6; border:1.5px solid var(--leaf-success); color:#215c30;}
+  .feedback.no{background:#fbe6e3; border:1.5px solid var(--rambutan); color:#8f2f28;}
+
+  .nextrow{margin-top:20px; display:flex; justify-content:center;}
+  .next-btn{
+    background:var(--papaya);
+    color:#fff;
+    border:none;
+    font-family:'Chonburi',serif;
+    font-size:14px;
+    padding:11px 26px;
+    border-radius:24px;
+    cursor:pointer;
+    box-shadow:0 4px 0 #b8501f;
+    display:none;
+  }
+  .next-btn.show{display:inline-block;}
+  .next-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #b8501f;}
+
+  .final{text-align:center; padding:10px 4px 6px; display:none;}
+  .final.show{display:block;}
+  .final .emoji-row{font-size:38px; margin-bottom:8px;}
+  .final h2{font-family:'Chonburi',serif; color:var(--canopy-dark); font-size:24px; margin:6px 0;}
+  .final p{font-size:14px; color:#5b4a2c; margin:4px 0 20px;}
+  .final .bigscore{font-family:'Chonburi',serif; font-size:44px; color:var(--papaya); margin-bottom:4px;}
+  .restart-btn{
+    background:var(--canopy);
+    color:var(--cream);
+    border:none;
+    font-family:'Mitr',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:11px 24px;
+    border-radius:24px;
+    cursor:pointer;
+    box-shadow:0 4px 0 var(--canopy-dark);
+  }
+  .restart-btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--canopy-dark);}
+
+  footer.credit{text-align:center; color:rgba(251,243,225,0.55); font-size:11px; margin-top:16px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="awning">
+    <div class="fruit-line">🥭 🍌 🍎 🍉 🍈 🍊 🍇 🍈</div>
+    <h1>Pilih Jawapan Betul</h1>
+    <p>ใบงานที่ 2 — เลือกคำตอบที่ถูกต้อง (แบบโต้ตอบ)</p>
+  </div>
+
+  <div class="board">
+
+    <div class="progress" id="progress"></div>
+    <div class="score-line" id="scoreLine">ตอบถูก 0 / 10</div>
+
+    <div id="quizArea">
+      <div class="qcard">
+        <div class="qnum" id="qnum">ข้อ 1</div>
+        <div class="qtext" id="qtext"></div>
+
+        <div class="options" id="options"></div>
+
+        <button class="hint-btn" id="hintBtn">💡 ขอคำใบ้ (petunjuk)</button>
+        <div class="hint-box" id="hintBox"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="nextrow">
+          <button class="next-btn" id="nextBtn">ข้อถัดไป →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="final" id="finalScreen">
+      <div class="emoji-row">🧺🥭🍇🍍</div>
+      <h2 id="finalTitle">Tahniah!</h2>
+      <div class="bigscore" id="finalScore">10/10</div>
+      <p id="finalMsg">คุณเลือกคำตอบถูกต้องครบทุกข้อแล้ว เก่งมาก!</p>
+      <button class="restart-btn" id="restartBtn">🔄 ทำใหม่อีกครั้ง</button>
+    </div>
+
+  </div>
+
+  <footer class="credit">ดัดแปลงจากใบงานที่ 2: เลือกคำที่ถูกต้อง — คำศัพท์ผลไม้ภาษามลายู</footer>
+</div>
+
+<script>
+const letters = ['ก','ข','ค','ง'];
+
+const questions = [
+  {
+    q: '"mangga" หมายถึงผลไม้อะไร?',
+    choices: ['กล้วย','มะม่วง','ส้ม','องุ่น'],
+    answer: 1,
+    hint: 'ออกเสียงใกล้เคียงกับคำว่า "mango" ในภาษาอังกฤษมาก'
+  },
+  {
+    q: '"pisang" หมายถึงผลไม้อะไร?',
+    choices: ['แอปเปิล','แตงโม','กล้วย','ทุเรียน'],
+    answer: 2,
+    hint: 'จำจากเมนู "pisang goreng" (กล้วยทอด) ที่คนมาเลย์นิยมกินกัน'
+  },
+  {
+    q: 'ข้อใดหมายถึง "แอปเปิล"',
+    choices: ['epal','oren','betik','anggur'],
+    answer: 0,
+    hint: 'ออกเสียงคล้าย "apple" แต่ตัดพยางค์ท้ายออก'
+  },
+  {
+    q: '"tembikai" หมายถึงอะไร?',
+    choices: ['มะละกอ','แตงโม','มะม่วง','ส้ม'],
+    answer: 1,
+    hint: 'คำนี้ยาวหน่อย ลองนึกถึงผลกลมโตสีเขียวลายที่ต้อง "แบก" (tembi-kai)'
+  },
+  {
+    q: 'ข้อใดหมายถึง "ทุเรียน"',
+    choices: ['pisang','durian','mangga','oren'],
+    answer: 1,
+    hint: 'คำนี้แทบจะออกเสียงเหมือนคำไทยเป๊ะเลย เพราะเป็นคำที่ยืมข้ามภาษากัน!'
+  },
+  {
+    q: '"oren" หมายถึงผลไม้อะไร?',
+    choices: ['ส้ม','องุ่น','กล้วย','มะละกอ'],
+    answer: 0,
+    hint: 'ออกเสียงคล้ายคำว่า "orange" แต่ตัดท้ายให้สั้นลง'
+  },
+  {
+    q: 'ข้อใดหมายถึง "องุ่น"',
+    choices: ['epal','anggur','betik','durian'],
+    answer: 1,
+    hint: 'ลงท้ายด้วยเสียง "-gur" นึกถึงพวงผลกลมเล็ก ๆ เกาะกันเป็นพวง'
+  },
+  {
+    q: '"betik" หมายถึงอะไร?',
+    choices: ['มะละกอ','แตงโม','แอปเปิล','มะม่วง'],
+    answer: 0,
+    hint: 'คำสั้นกระชับ ขึ้นต้นด้วยเสียง "be-" ต่างจากคำอื่น ๆ'
+  },
+  {
+    q: 'คำศัพท์ข้อใดเป็นชื่อผลไม้ทั้งหมด',
+    choices: ['mangga, pisang, oren','buku, meja, kerusi','makan, minum, tidur','sekolah, guru, murid'],
+    answer: 0,
+    hint: 'ลองแปลแต่ละคำในตัวเลือกทีละคำ: buku=หนังสือ, meja=โต๊ะ, makan=กิน, sekolah=โรงเรียน — มีกลุ่มไหนที่เป็นผลไม้ล้วน?'
+  },
+  {
+    q: 'ถ้าครูถามว่า "Apakah buah ini?" และชี้ไปที่กล้วย ควรตอบว่าอะไร?',
+    choices: ['Ini epal.','Ini oren.','Ini pisang.','Ini mangga.'],
+    answer: 2,
+    hint: '"Apakah buah ini?" แปลว่า "นี่คือผลไม้อะไร?" — กล้วยในภาษามลายูคือคำที่แปลว่า "pisang"'
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+let results = new Array(questions.length).fill(null);
+
+const progressEl = document.getElementById('progress');
+const scoreLineEl = document.getElementById('scoreLine');
+const qnumEl = document.getElementById('qnum');
+const qtextEl = document.getElementById('qtext');
+const optionsEl = document.getElementById('options');
+const hintBtn = document.getElementById('hintBtn');
+const hintBox = document.getElementById('hintBox');
+const feedbackEl = document.getElementById('feedback');
+const nextBtn = document.getElementById('nextBtn');
+const quizArea = document.getElementById('quizArea');
+const finalScreen = document.getElementById('finalScreen');
+const finalScore = document.getElementById('finalScore');
+const finalTitle = document.getElementById('finalTitle');
+const finalMsg = document.getElementById('finalMsg');
+const restartBtn = document.getElementById('restartBtn');
+
+function buildProgress(){
+  progressEl.innerHTML = '';
+  questions.forEach((_,i)=>{
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.id = 'dot'+i;
+    progressEl.appendChild(d);
+  });
+}
+
+function updateProgressDots(){
+  questions.forEach((_,i)=>{
+    const d = document.getElementById('dot'+i);
+    d.className = 'dot';
+    if(results[i] === 'correct') d.classList.add('correct');
+    else if(results[i] === 'wrong') d.classList.add('wrong');
+    else if(i === current) d.classList.add('current');
+  });
+}
+
+function loadQuestion(){
+  answered = false;
+  const q = questions[current];
+  qnumEl.textContent = 'ข้อ ' + (current+1);
+  qtextEl.innerHTML = q.q;
+  hintBox.classList.remove('show');
+  hintBox.textContent = '💡 ' + q.hint;
+  feedbackEl.classList.remove('show','ok','no');
+  feedbackEl.textContent = '';
+  nextBtn.classList.remove('show');
+
+  optionsEl.innerHTML = '';
+  q.choices.forEach((choice, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="label">${letters[idx]}</span><span>${choice}</span>`;
+    btn.onclick = () => selectAnswer(idx, btn);
+    optionsEl.appendChild(btn);
+  });
+
+  updateProgressDots();
+  scoreLineEl.textContent = `ตอบถูก ${score} / ${questions.length}`;
+}
+
+function selectAnswer(idx, btn){
+  if(answered) return;
+  answered = true;
+  const q = questions[current];
+  const isCorrect = idx === q.answer;
+
+  [...optionsEl.children].forEach((b,i)=>{
+    b.disabled = true;
+    if(i === q.answer) b.classList.add('right');
+    else if(b === btn && !isCorrect) b.classList.add('wrong');
+  });
+
+  feedbackEl.classList.add('show');
+  if(isCorrect){
+    score++;
+    results[current] = 'correct';
+    feedbackEl.classList.add('ok');
+    feedbackEl.innerHTML = `🟢 <b>Betul!</b> คำตอบที่ถูกต้องคือ "${letters[q.answer]}. ${q.choices[q.answer]}" เก่งมาก!`;
+  } else {
+    results[current] = 'wrong';
+    feedbackEl.classList.add('no');
+    feedbackEl.innerHTML = `🔴 <b>Belum tepat.</b> คำตอบที่ถูกต้องคือ "${letters[q.answer]}. ${q.choices[q.answer]}" — ลองอ่านคำใบ้: ${q.hint}`;
+  }
+
+  updateProgressDots();
+  scoreLineEl.textContent = `ตอบถูก ${score} / ${questions.length}`;
+  nextBtn.classList.add('show');
+  nextBtn.textContent = (current === questions.length-1) ? 'ดูผลคะแนน 🎉' : 'ข้อถัดไป →';
+}
+
+hintBtn.onclick = () => { hintBox.classList.toggle('show'); };
+
+nextBtn.onclick = () => {
+  if(current < questions.length-1){
+    current++;
+    loadQuestion();
+  } else {
+    showFinal();
+  }
+};
+
+function showFinal(){
+  quizArea.style.display = 'none';
+  finalScreen.classList.add('show');
+  finalScore.textContent = `${score}/${questions.length}`;
+  if(score === questions.length){
+    finalTitle.textContent = 'Tahniah! 🎉';
+    finalMsg.textContent = 'Semua jawapan betul! คุณเลือกคำตอบถูกต้องครบทั้ง 10 ข้อแล้ว เก่งมาก!';
+  } else if(score >= questions.length*0.6){
+    finalTitle.textContent = 'Bagus!';
+    finalMsg.textContent = 'ทำได้ดีมาก! ลองทบทวนข้อที่ตอบผิดอีกสักครั้ง แล้วมาลองใหม่ให้ครบ 10/10 กันนะ';
+  } else {
+    finalTitle.textContent = 'Cuba lagi!';
+    finalMsg.textContent = 'ยังไม่เป็นไร ลองอ่านคำใบ้ให้ละเอียดแล้วลองทำใหม่อีกครั้งนะ เดี๋ยวก็จำได้ครบแน่นอน';
+  }
+}
+
+restartBtn.onclick = () => {
+  current = 0;
+  score = 0;
+  results = new Array(questions.length).fill(null);
+  finalScreen.classList.remove('show');
+  quizArea.style.display = 'block';
+  buildProgress();
+  loadQuestion();
+};
+
+buildProgress();
+loadQuestion();
+</script>
+</body>
+</html>
